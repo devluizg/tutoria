@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administração — Distribuição de Tutores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --ink:         #18120E;
+      --ink-mid:     #4B3F38;
+      --ink-soft:    #8A7F79;
+      --paper:       #F6F2EB;
+      --paper-mid:   #EDE7DC;
+      --surface:     #FFFFFF;
+      --border:      #D6CFC4;
+      --border-soft: #EAE4DA;
+      --accent:      #C0321A;
+      --accent-dark: #9B2614;
+      --accent-bg:   #FBF0ED;
+      --green:       #1A7845;
+      --green-bg:    #E6F4EC;
+      --warn:        #DC2626;
+      --warn-bg:     #FEF2F2;
+      --c-ling: #4E42A6; --c-mat: #1857A4; --c-hum: #9E6318; --c-nat: #1A7845;
+      --ff-display: 'Fraunces', Georgia, serif;
+      --ff-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+      --radius-sm: 6px; --radius: 10px; --radius-lg: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--ff-body); background: var(--paper); color: var(--ink); min-height: 100vh; font-size: 15px; }
+
+    .site-header { background: var(--ink); }
+    .site-header::before { content: ''; display: block; height: 4px; background: var(--accent); }
+    .header-inner { max-width: 960px; margin: 0 auto; padding: 22px 24px 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .header-school { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+    .header-title { font-family: var(--ff-display); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+    .header-badge { background: var(--accent); color: #fff; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 12px; border-radius: var(--radius-sm); white-space: nowrap; flex-shrink: 0; }
+
+    .tabs-bar { background: var(--surface); border-bottom: 1px solid var(--border-soft); position: sticky; top: 0; z-index: 10; }
+    .tabs-inner { max-width: 960px; margin: 0 auto; padding: 0 24px; display: flex; }
+    .tab-btn { padding: 14px 20px; font-family: var(--ff-body); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); background: none; border: none; border-bottom: 2.5px solid transparent; cursor: pointer; transition: color 0.2s, border-color 0.2s; white-space: nowrap; }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+    .main { max-width: 960px; margin: 28px auto 64px; padding: 0 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .load-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+    .load-status { font-size: 0.84rem; color: var(--ink-soft); }
+    .load-status strong { color: var(--ink); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 20px; border-radius: var(--radius-sm); font-family: var(--ff-body); font-size: 0.84rem; font-weight: 600; cursor: pointer; border: 1.5px solid transparent; transition: all 0.18s; letter-spacing: 0.01em; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary  { background: var(--accent);  color: #fff; border-color: var(--accent); }
+    .btn-primary:hover  { background: var(--accent-dark); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-outline  { background: var(--surface); color: var(--ink-mid); border-color: var(--border); }
+    .btn-outline:hover  { border-color: var(--ink-mid); color: var(--ink); }
+    .btn-outline:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-green    { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-green:hover { background: #145e37; }
+    .btn-green:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-warn     { background: var(--warn); color: #fff; border-color: var(--warn); }
+    .btn-warn:hover { background: #b91c1c; }
+    .btn-sm { padding: 6px 14px; font-size: 0.78rem; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .section-title { font-family: var(--ff-display); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    thead th { text-align: left; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); padding: 10px 14px; border-bottom: 1.5px solid var(--border); white-space: nowrap; background: #FAFAF8; }
+    tbody tr { border-bottom: 1px solid var(--border-soft); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover td { background: #FAFAF8; }
+    tbody td { padding: 10px 14px; vertical-align: middle; }
+
+    .priority-pill { display: inline-block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; padding: 2px 7px; border-radius: 3px; color: #fff; text-transform: uppercase; white-space: nowrap; }
+    .p1 { background: var(--accent); }
+    .p2 { background: var(--c-mat); }
+    .p3 { background: var(--c-hum); }
+    .p4 { background: var(--ink-soft); }
+
+    .area-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .dot-ling { background: var(--c-ling); } .dot-mat { background: var(--c-mat); }
+    .dot-hum  { background: var(--c-hum); } .dot-nat { background: var(--c-nat); }
+
+    .dist-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .prof-list-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: sticky;
+      top: 66px;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+    }
+
+    .prof-list-head {
+      padding: 12px 16px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--border-soft);
+      background: #FAFAF8;
+    }
+
+    .prof-list-item {
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-soft);
+      transition: background 0.15s;
+    }
+
+    .prof-list-item:last-child { border-bottom: none; }
+    .prof-list-item:hover { background: var(--paper); }
+    .prof-list-item.active { background: var(--accent-bg); }
+
+    .prof-list-item.unassigned-item { border-left: 3px solid var(--warn); }
+    .prof-list-item.unassigned-item:hover { background: var(--warn-bg); }
+    .prof-list-item.unassigned-item.active { background: var(--warn-bg); }
+
+    .prof-list-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .prof-list-name {
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .prof-list-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--paper-mid);
+      padding: 1px 7px;
+      border-radius: 10px;
+    }
+
+    .prof-list-count.warn-count {
+      color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .prof-list-done {
+      width: 16px; height: 16px;
+      background: var(--green);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .prof-list-done::after {
+      content: '';
+      display: block;
+      width: 7px; height: 4px;
+      border-left: 1.5px solid #fff;
+      border-bottom: 1.5px solid #fff;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+
+    .prof-detail-panel { min-width: 0; }
+
+    .prof-detail-empty {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--ink-soft);
+    }
+
+    .prof-header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .prof-header-top {
+      padding: 18px 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      position: relative;
+    }
+
+    .prof-color-bar {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+    }
+
+    .prof-header-name {
+      font-family: var(--ff-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .prof-area-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 3px 10px;
+      border-radius: 3px;
+      color: #fff;
+    }
+
+    .prof-header-stats {
+      padding: 14px 20px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stat-block { display: flex; flex-direction: column; align-items: center; }
+    .stat-num { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 600; line-height: 1; }
+    .stat-lbl { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); margin-top: 2px; }
+
+    .stat-sep { width: 1px; height: 36px; background: var(--border-soft); }
+
+    .cap-wrap { flex: 1; min-width: 160px; }
+    .cap-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .cap-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+    .cap-count { font-size: 0.8rem; font-weight: 700; }
+    .cap-track { height: 8px; background: var(--paper-mid); border-radius: 4px; overflow: hidden; }
+    .cap-fill { height: 100%; border-radius: 4px; background: var(--green); transition: width 0.4s; }
+    .cap-fill.over { background: var(--accent); }
+
+    .priority-section { margin-bottom: 12px; }
+
+    .priority-section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .priority-section-head:hover { background: var(--paper); }
+
+    .priority-section.open .priority-section-head {
+      border-radius: var(--radius) var(--radius) 0 0;
+      border-bottom-color: var(--border-soft);
+    }
+
+    .p-section-label { font-weight: 700; font-size: 0.85rem; flex: 1; }
+    .p-section-count { font-size: 0.78rem; color: var(--ink-soft); }
+    .p-section-chevron { font-size: 0.7rem; color: var(--ink-soft); transition: transform 0.2s; }
+    .priority-section.open .p-section-chevron { transform: rotate(180deg); }
+
+    .priority-section.first-priority .priority-section-head {
+      background: var(--accent-bg);
+      border-color: #F0BDB3;
+    }
+    .priority-section.first-priority.open .priority-section-head {
+      border-bottom-color: #F0BDB3;
+    }
+    .priority-section.first-priority:hover .priority-section-head { background: #F5E5E1; }
+
+    .priority-section-body {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    .priority-section.open .priority-section-body { display: block; }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      transition: background 0.12s;
+    }
+
+    .student-row:last-child { border-bottom: none; }
+    .student-row:hover { background: #FAFAF8; }
+    .student-row.is-taken { opacity: 0.45; pointer-events: none; }
+
+    .student-row input[type="checkbox"] {
+      width: 17px; height: 17px;
+      cursor: pointer;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .s-name { flex: 1; font-size: 0.88rem; font-weight: 500; }
+    .s-turma { font-size: 0.76rem; color: var(--ink-soft); white-space: nowrap; }
+
+    .s-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .badge-pinned   { background: var(--accent-bg); color: var(--accent); border: 1px solid #F0BDB3; }
+    .badge-drawn    { background: var(--green-bg);  color: var(--green);  border: 1px solid #A8D8BB; }
+    .badge-taken    { background: var(--paper-mid); color: var(--ink-soft); border: 1px solid var(--border); }
+    .badge-unassigned { background: var(--warn-bg); color: var(--warn); border: 1px solid #FECACA; }
+
+    .draw-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .draw-bar-info { font-size: 0.84rem; color: var(--ink-mid); line-height: 1.5; }
+    .draw-bar-info strong { color: var(--ink); }
+
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--ink-soft); }
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+    .empty-state p { font-size: 0.9rem; line-height: 1.6; }
+
+    .result-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .result-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; cursor: default; transition: box-shadow 0.2s; }
+    .result-stat-card.clickable { cursor: pointer; }
+    .result-stat-card.clickable:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .result-stat-card.active-filter { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-bg); }
+    .result-stat-num { font-family: var(--ff-display); font-size: 2rem; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+    .result-stat-lbl { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); }
+
+    /* Unassigned panel */
+    .unassigned-panel {
+      background: var(--warn-bg);
+      border: 1.5px solid #FECACA;
+      border-radius: var(--radius-lg);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .unassigned-header {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .unassigned-header:hover { background: #FEE2E2; }
+
+    .unassigned-icon { font-size: 1.2rem; }
+    .unassigned-title { flex: 1; font-weight: 700; font-size: 0.92rem; color: var(--warn); }
+    .unassigned-count-badge { font-size: 0.75rem; font-weight: 700; color: #fff; background: var(--warn); padding: 2px 10px; border-radius: 10px; }
+    .unassigned-chevron { font-size: 0.7rem; color: var(--warn); transition: transform 0.2s; }
+    .unassigned-panel.open .unassigned-chevron { transform: rotate(180deg); }
+
+    .unassigned-body {
+      display: none;
+      border-top: 1px solid #FECACA;
+      background: #fff;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .unassigned-panel.open .unassigned-body { display: block; }
+
+    .unassigned-student-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.84rem;
+    }
+
+    .unassigned-student-row:last-child { border-bottom: none; }
+    .unassigned-student-row:hover { background: #FAFAF8; }
+
+    .us-index { font-size: 0.72rem; color: var(--ink-soft); font-weight: 700; min-width: 24px; }
+    .us-name { flex: 1; font-weight: 600; }
+    .us-turma { font-size: 0.76rem; color: var(--ink-soft); }
+    .us-options { font-size: 0.72rem; color: var(--ink-soft); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Search box */
+    .search-box {
+      padding: 10px 20px;
+      border-bottom: 1px solid #FECACA;
+      background: #fff;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--ff-body);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus { border-color: var(--accent); }
+
+    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: #fff; padding: 12px 22px; border-radius: var(--radius-sm); font-size: 0.875rem; font-weight: 500; white-space: nowrap; transition: transform 0.3s; z-index: 999; }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    .spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 720px) {
+      .dist-layout { grid-template-columns: 1fr; }
+      .prof-list-panel { position: static; }
+      .header-inner { flex-direction: column; align-items: flex-start; }
+      .tabs-inner { overflow-x: auto; }
+      .main { padding: 0 16px; margin-top: 20px; }
+      .us-options { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div>
+      <div class="header-school" id="header-escola">Escola</div>
+      <div class="header-title">Distribuição de Tutores</div>
+    </div>
+    <div class="header-badge">Administração</div>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('votos', this)">Votos recebidos</button>
+    <button class="tab-btn"        onclick="switchTab('distribuicao', this)">Distribuição</button>
+    <button class="tab-btn"        onclick="switchTab('resultado', this)">Resultado final</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="load-bar">
+    <button class="btn btn-outline" onclick="loadVotes()" id="btn-load">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 7a5 5 0 1 1 1.5 3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 3v4h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Carregar votos
+    </button>
+    <div class="load-status" id="load-status">Nenhum dado carregado.</div>
+  </div>
+
+  <!-- TAB 1: VOTOS -->
+  <div id="tab-votos" class="tab-panel active">
+    <div class="section-head">
+      <div class="section-title">Votos recebidos</div>
+    </div>
+    <div id="votos-content">
+      <div class="empty-state"><span class="empty-icon">📋</span><p>Clique em "Carregar votos" para ver os dados.</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: DISTRIBUIÇÃO -->
+  <div id="tab-distribuicao" class="tab-panel">
+    <div class="section-head">
+      <div class="section-title">Distribuição por professor</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-outline" onclick="resetAll()" id="btn-reset">Resetar tudo</button>
+    <button class="btn btn-primary" onclick="gerarPDF()" id="btn-pdf" disabled>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M3 12h8M7 2v7M4 6l3 3 3-3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Gerar PDF por Tutor
+    </button>
+</div>
+    </div>
+
+    <p style="font-size:0.82rem;color:var(--ink-soft);margin-bottom:16px;line-height:1.6;">
+      Execute as rodadas em ordem. Cada rodada atribui somente alunos ainda sem tutor.
+      Sorteio ocorre apenas quando há mais candidatos do que vagas disponíveis numa rodada.
+      Limite: <strong id="cap-label">17</strong> alunos por tutor.
+    </p>
+
+    <!-- 4 round buttons -->
+    <div id="round-buttons" style="display:none;gap:10px;flex-wrap:wrap;margin-bottom:20px;"></div>
+
+    <!-- Round summary -->
+    <div id="round-summary" style="display:none;margin-bottom:20px;"></div>
+
+    <!-- Unassigned students panel -->
+    <div id="unassigned-panel-wrap"></div>
+
+    <div id="dist-layout-wrap">
+      <div class="empty-state"><span class="empty-icon">👥</span><p>Carregue os votos primeiro.</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: RESULTADO -->
+  <div id="tab-resultado" class="tab-panel">
+    <div class="section-head">
+      <div class="section-title">Resultado final</div>
+      <button class="btn btn-outline" onclick="exportCSV()" id="btn-export" disabled>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 2v7M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Exportar CSV
+      </button>
+    </div>
+    <div id="resultado-content">
+      <div class="empty-state"><span class="empty-icon">🎯</span><p>Faça a distribuição primeiro.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const ADMIN_CONFIG = {
+    escola:        "Nome da Escola",
+    anoLetivo:     "2026",
+    capacidadeMax: 15,
+    appsScriptUrl: "https://script.google.com/macros/s/AKfycbwi8NVsreINmYVWrUPECUUvQg4L9sbTkSZPY0s01QndifC5uye71LRv85dyFuFDmhwwxw/exec",
+  };
+
+  const AREAS_INFO = {
+    "Linguagens":           { color: "#4E42A6", dot: "dot-ling" },
+    "Matemática":           { color: "#1857A4", dot: "dot-mat"  },
+    "Ciências Humanas":     { color: "#9E6318", dot: "dot-hum"  },
+    "Ciências da Natureza": { color: "#1A7845", dot: "dot-nat"  },
+  };
+
+  let votes           = [];
+  let profMap         = {};
+  let pinned          = {};
+  let assignments     = {};
+  let assignmentRound = {};
+  let selectedProf    = null;
+  let resultFilter    = null; // null = all, 0 = unassigned, 1-4 = by option
+
+  document.getElementById("header-escola").textContent =
+    ADMIN_CONFIG.escola + " — Ano Letivo " + ADMIN_CONFIG.anoLetivo;
+  document.getElementById("cap-label").textContent = ADMIN_CONFIG.capacidadeMax;
+
+  function studentKey(v) { return v.nome + "||" + v.turma; }
+  function areaColor(a)  { return (AREAS_INFO[a] || {}).color || "#8A7F79"; }
+  function areaDot(a)    { return (AREAS_INFO[a] || {}).dot   || ""; }
+
+  function esc(s) {
+    return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length-1; i > 0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-"+name).classList.add("active");
+    if (btn) btn.classList.add("active");
+  }
+
+  // ============================================================
+  // LOAD
+  // ============================================================
+  async function loadVotes() {
+    const btn = document.getElementById("btn-load");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Carregando…';
+
+    try {
+      const res  = await fetch(ADMIN_CONFIG.appsScriptUrl, { redirect: "follow" });
+      const data = await res.json();
+
+      votes = data.map(row => ({
+        timestamp:    row["Timestamp"] || "",
+        nome:         String(row["Nome"]  || "").trim(),
+        turma:        String(row["Turma"] || "").trim(),
+        opcao1_area:  row["1ª Área"]  || "", opcao1_tutor: row["1º Tutor"] || "",
+        opcao2_area:  row["2ª Área"]  || "", opcao2_tutor: row["2º Tutor"] || "",
+        opcao3_area:  row["3ª Área"]  || "", opcao3_tutor: row["3º Tutor"] || "",
+        opcao4_area:  row["4ª Área"]  || "", opcao4_tutor: row["4º Tutor"] || "",
+      })).filter(v => v.nome);
+
+      // Deduplicate: keep latest vote per student
+      const seen = new Map();
+      votes.forEach(v => {
+        const k = studentKey(v);
+        seen.set(k, v); // last one wins
+      });
+      votes = Array.from(seen.values());
+
+      buildProfMap();
+
+      document.getElementById("load-status").innerHTML =
+        `<strong>${votes.length} voto(s)</strong> carregados — ${Object.keys(profMap).length} professores.`;
+
+      renderVotesTab();
+      renderDistribuicaoTab();
+      if (votes.length > 0) showRoundButtons();
+      showToast(`${votes.length} voto(s) carregados.`);
+
+    } catch(err) {
+      console.error(err);
+      showToast("Erro ao carregar votos. Verifique o console (F12).");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 7a5 5 0 1 1 1.5 3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 3v4h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg> Atualizar votos`;
+    }
+  }
+
+  function buildProfMap() {
+    profMap = {};
+    votes.forEach(v => {
+      for (let p = 1; p <= 4; p++) {
+        const area = v[`opcao${p}_area`];
+        const prof = v[`opcao${p}_tutor`];
+        if (!prof) continue;
+        if (!profMap[prof]) profMap[prof] = { area, p1:[], p2:[], p3:[], p4:[] };
+        profMap[prof][`p${p}`].push({ nome: v.nome, turma: v.turma, key: studentKey(v) });
+      }
+    });
+  }
+
+  // ============================================================
+  // Get unassigned students (deduplicated)
+  // ============================================================
+  function getUnassignedStudents() {
+    return votes.filter(v => !assignments[studentKey(v)]);
+  }
+
+  // ============================================================
+  // TAB 1: VOTOS
+  // ============================================================
+  function renderVotesTab() {
+    const el = document.getElementById("votos-content");
+    if (!votes.length) {
+      el.innerHTML = `<div class="empty-state"><span class="empty-icon">📋</span><p>Nenhum voto ainda.</p></div>`;
+      return;
+    }
+    const rows = votes.map((v, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td><strong>${esc(v.nome)}</strong></td>
+        <td>${esc(v.turma)}</td>
+        <td><span class="area-dot ${areaDot(v.opcao1_area)}"></span>${esc(v.opcao1_tutor)}</td>
+        <td><span class="area-dot ${areaDot(v.opcao2_area)}"></span>${esc(v.opcao2_tutor)}</td>
+        <td><span class="area-dot ${areaDot(v.opcao3_area)}"></span>${esc(v.opcao3_tutor)}</td>
+        <td><span class="area-dot ${areaDot(v.opcao4_area)}"></span>${esc(v.opcao4_tutor)}</td>
+      </tr>`).join("");
+
+    el.innerHTML = `
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>#</th><th>Aluno</th><th>Turma</th>
+          <th><span class="priority-pill p1">1ª op.</span></th>
+          <th><span class="priority-pill p2">2ª op.</span></th>
+          <th><span class="priority-pill p3">3ª op.</span></th>
+          <th><span class="priority-pill p4">4ª op.</span></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+  }
+
+  // ============================================================
+  // TAB 2: DISTRIBUIÇÃO
+  // ============================================================
+  function renderDistribuicaoTab() {
+    const wrap = document.getElementById("dist-layout-wrap");
+    if (!votes.length) {
+      wrap.innerHTML = `<div class="empty-state"><span class="empty-icon">👥</span><p>Carregue os votos primeiro.</p></div>`;
+      return;
+    }
+
+    const profNames = Object.keys(profMap).sort();
+    const unassigned = getUnassignedStudents();
+    const hasRounds = roundsDone.size > 0;
+
+    // Build professor list sidebar (with unassigned section at top after rounds)
+    let unassignedListItem = "";
+    if (hasRounds && unassigned.length > 0) {
+      unassignedListItem = `
+        <div class="prof-list-item unassigned-item ${selectedProf==='__unassigned__'?'active':''}"
+             onclick="selectProfessor('__unassigned__')" id="li-__unassigned__">
+          <div class="prof-list-dot" style="background:var(--warn)"></div>
+          <div class="prof-list-name" style="color:var(--warn)">⚠ Sem tutor</div>
+          <span class="prof-list-count warn-count">${unassigned.length}</span>
+        </div>`;
+    } else if (hasRounds && unassigned.length === 0) {
+      unassignedListItem = `
+        <div class="prof-list-item" style="cursor:default;background:var(--green-bg);">
+          <div class="prof-list-dot" style="background:var(--green)"></div>
+          <div class="prof-list-name" style="color:var(--green);font-size:0.82rem;">✓ Todos atribuídos</div>
+        </div>`;
+    }
+
+    const listItems = profNames.map(prof => {
+      const data   = profMap[prof];
+      const assigned = countAssigned(prof);
+      const isDone = isProfDone(prof);
+      const color  = areaColor(data.area);
+      return `
+        <div class="prof-list-item ${selectedProf===prof?"active":""}" onclick="selectProfessor('${esc(prof)}')" id="li-${safeid(prof)}">
+          <div class="prof-list-dot" style="background:${color}"></div>
+          <div class="prof-list-name">${esc(prof)}</div>
+          ${isDone ? '<div class="prof-list-done"></div>' : `<span class="prof-list-count">${assigned}/${ADMIN_CONFIG.capacidadeMax}</span>`}
+        </div>`;
+    }).join("");
+
+    let detailHtml;
+    if (selectedProf === '__unassigned__') {
+      detailHtml = buildUnassignedDetail();
+    } else if (selectedProf && profMap[selectedProf]) {
+      detailHtml = buildProfDetail(selectedProf, profMap[selectedProf]);
+    } else {
+      detailHtml = `<div class="prof-detail-empty">
+           <span style="font-size:2rem;display:block;margin-bottom:12px">👈</span>
+           <p style="font-size:0.9rem;color:var(--ink-soft)">Selecione um professor na lista${hasRounds ? ' ou veja os alunos sem tutor' : ''}.</p>
+         </div>`;
+    }
+
+    wrap.innerHTML = `
+      <div class="dist-layout">
+        <div class="prof-list-panel">
+          <div class="prof-list-head">Professores</div>
+          ${unassignedListItem}
+          ${listItems}
+        </div>
+        <div class="prof-detail-panel" id="prof-detail">
+          ${detailHtml}
+        </div>
+      </div>`;
+  }
+
+  function selectProfessor(prof) {
+    selectedProf = prof;
+    document.querySelectorAll(".prof-list-item").forEach(el => el.classList.remove("active"));
+    const li = document.getElementById("li-"+safeid(prof));
+    if (li) li.classList.add("active");
+    const detail = document.getElementById("prof-detail");
+    if (!detail) return;
+
+    if (prof === '__unassigned__') {
+      detail.innerHTML = buildUnassignedDetail();
+    } else if (profMap[prof]) {
+      detail.innerHTML = buildProfDetail(prof, profMap[prof]);
+    }
+  }
+
+  // ============================================================
+  // UNASSIGNED DETAIL VIEW
+  // ============================================================
+  function buildUnassignedDetail() {
+    const unassigned = getUnassignedStudents();
+
+    if (unassigned.length === 0) {
+      return `
+        <div class="prof-header-card" style="border-color:var(--green);">
+          <div class="prof-header-top" style="border-bottom:none;">
+            <div class="prof-color-bar" style="background:var(--green)"></div>
+            <div class="prof-header-name" style="color:var(--green)">✓ Todos os alunos foram atribuídos!</div>
+          </div>
+        </div>`;
+    }
+
+    // Group by turma
+    const byTurma = {};
+    unassigned.forEach(v => {
+      if (!byTurma[v.turma]) byTurma[v.turma] = [];
+      byTurma[v.turma].push(v);
+    });
+
+    const turmas = Object.keys(byTurma).sort();
+
+    const studentRows = unassigned.map((v, i) => {
+      const opts = [];
+      for (let p = 1; p <= 4; p++) {
+        const t = v[`opcao${p}_tutor`];
+        if (t) opts.push(`${p}ª: ${t}`);
+      }
+      return `
+        <div class="student-row">
+          <span class="us-index" style="min-width:30px;font-size:0.72rem;color:var(--ink-soft);font-weight:700;">${i+1}</span>
+          <span class="s-name">${esc(v.nome)}</span>
+          <span class="s-turma">${esc(v.turma)}</span>
+          <span class="s-badge badge-unassigned">sem tutor</span>
+        </div>`;
+    }).join("");
+
+    const turmaBreakdown = turmas.map(t =>
+      `<span style="font-size:0.78rem;color:var(--ink-mid);">${esc(t)}: <strong>${byTurma[t].length}</strong></span>`
+    ).join(" · ");
+
+    return `
+      <div class="prof-header-card" style="border-color:#FECACA;">
+        <div class="prof-header-top">
+          <div class="prof-color-bar" style="background:var(--warn)"></div>
+          <div class="prof-header-name" style="color:var(--warn)">⚠ Alunos sem tutor</div>
+          <span class="prof-area-pill" style="background:var(--warn)">${unassigned.length} aluno(s)</span>
+        </div>
+        <div class="prof-header-stats" style="flex-direction:column;align-items:flex-start;gap:8px;">
+          <div style="font-size:0.82rem;color:var(--ink-mid);line-height:1.5;">
+            Estes alunos não conseguiram vaga em nenhuma das rodadas executadas até agora.
+            Execute a próxima rodada para tentar atribuí-los.
+          </div>
+          <div>${turmaBreakdown}</div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;">
+        <div style="padding:10px 16px;background:#FAFAF8;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:10px;">
+          <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-soft);">
+            Lista completa — ${unassigned.length} aluno(s)
+          </span>
+          <input type="text" class="search-input" placeholder="Buscar aluno…"
+                 style="max-width:220px;margin-left:auto;"
+                 oninput="filterUnassignedList(this.value)" id="unassigned-search" />
+        </div>
+        <div id="unassigned-student-list" style="max-height:500px;overflow-y:auto;">
+          ${studentRows}
+        </div>
+      </div>
+
+      <div class="draw-bar" style="border-color:#FECACA;background:var(--warn-bg);">
+        <div class="draw-bar-info">
+          <strong style="color:var(--warn);">${unassigned.length}</strong> aluno(s) ainda aguardam atribuição.
+          ${getNextRoundHint()}
+        </div>
+      </div>`;
+  }
+
+  function filterUnassignedList(query) {
+    const rows = document.querySelectorAll('#unassigned-student-list .student-row');
+    const q = query.toLowerCase().trim();
+    rows.forEach(row => {
+      const name = row.querySelector('.s-name')?.textContent.toLowerCase() || '';
+      const turma = row.querySelector('.s-turma')?.textContent.toLowerCase() || '';
+      row.style.display = (!q || name.includes(q) || turma.includes(q)) ? '' : 'none';
+    });
+  }
+
+  function getNextRoundHint() {
+    for (let r = 1; r <= 4; r++) {
+      if (!roundsDone.has(r)) return `Execute a <strong>Rodada ${r}</strong> para continuar a distribuição.`;
+    }
+    return `<span style="color:var(--warn);">Todas as 4 rodadas já foram executadas.</span>`;
+  }
+
+  function buildProfDetail(prof, data) {
+    const capacity   = ADMIN_CONFIG.capacidadeMax;
+    const pinnedSet  = pinned[prof] || new Set();
+    const assignedSet = new Set(
+      Object.entries(assignments).filter(([,p]) => p===prof).map(([k]) => k)
+    );
+    const totalAssigned = assignedSet.size;
+    const color = areaColor(data.area);
+
+    const p1count = data.p1.length;
+    const p2count = data.p2.length;
+    const p3count = data.p3.length;
+    const p4count = data.p4.length;
+    const total   = uniqueCandidates(prof).length;
+    const fillPct = Math.min(100, (totalAssigned / capacity) * 100);
+
+    const priorities = [
+      { key: "p1", label: "1ª opção", pill: "p1", students: data.p1, isFirst: true  },
+      { key: "p2", label: "2ª opção", pill: "p2", students: data.p2, isFirst: false },
+      { key: "p3", label: "3ª opção", pill: "p3", students: data.p3, isFirst: false },
+      { key: "p4", label: "4ª opção", pill: "p4", students: data.p4, isFirst: false },
+    ];
+
+    const seenInDetail = new Set();
+
+    const sectionsHtml = priorities.map(({ key, label, pill, students, isFirst }) => {
+      const rows = students
+        .filter(s => !seenInDetail.has(s.key))
+        .map(s => {
+          seenInDetail.add(s.key);
+          const takenByOther = assignments[s.key] && assignments[s.key] !== prof;
+          const assignedHere = assignedSet.has(s.key);
+          const isPinned     = pinnedSet.has(s.key);
+
+          let badge = "";
+          if (takenByOther) {
+            badge = `<span class="s-badge badge-taken">c/ ${esc(assignments[s.key])}</span>`;
+          } else if (assignedHere && isPinned) {
+            badge = `<span class="s-badge badge-pinned">fixado</span>`;
+          } else if (assignedHere) {
+            const r = assignmentRound[s.key];
+            const rLabel = r ? `${r}ª opção` : "atribuído";
+            badge = `<span class="s-badge badge-drawn">${rLabel}</span>`;
+          }
+
+          const disabled = takenByOther ? "disabled" : "";
+          const checked  = isPinned ? "checked" : "";
+
+          return `
+            <div class="student-row ${takenByOther?"is-taken":""}">
+              <input type="checkbox" ${checked} ${disabled}
+                onchange="togglePin('${esc(prof)}','${esc(s.key)}')"
+                title="Fixar ${esc(s.nome)} com ${esc(prof)}"
+              />
+              <span class="s-name">${esc(s.nome)}</span>
+              <span class="s-turma">${esc(s.turma)}</span>
+              ${badge}
+            </div>`;
+        }).join("");
+
+      if (!rows) return "";
+
+      const openClass  = isFirst ? "open first-priority" : "";
+
+      return `
+        <div class="priority-section ${openClass}" id="sec-${safeid(prof)}-${key}">
+          <div class="priority-section-head" onclick="toggleSection('${safeid(prof)}-${key}')">
+            <span class="priority-pill ${pill}">${label}</span>
+            <span class="p-section-label">&nbsp;</span>
+            <span class="p-section-count">${students.length} candidato(s)</span>
+            <span class="p-section-chevron">▼</span>
+          </div>
+          <div class="priority-section-body">${rows}</div>
+        </div>`;
+    }).join("");
+
+    const spotsLeft = capacity - totalAssigned;
+    const drawBarInfo = totalAssigned >= capacity
+      ? `<span style="color:var(--green);font-weight:600">✓ Distribuição concluída — ${totalAssigned} alunos atribuídos.</span>`
+      : `<strong>${totalAssigned}</strong> atribuídos · <strong>${spotsLeft}</strong> vaga(s) restante(s) · <strong>${pinnedSet.size}</strong> fixado(s)`;
+
+    return `
+      <div class="prof-header-card">
+        <div class="prof-header-top">
+          <div class="prof-color-bar" style="background:${color}"></div>
+          <div class="prof-header-name">${esc(prof)}</div>
+          <span class="prof-area-pill" style="background:${color}">${esc(data.area)}</span>
+        </div>
+        <div class="prof-header-stats">
+          <div class="stat-block">
+            <div class="stat-num">${total}</div>
+            <div class="stat-lbl">Candidatos</div>
+          </div>
+          <div class="stat-sep"></div>
+          <div class="stat-block">
+            <div class="stat-num" style="color:var(--accent)">${p1count}</div>
+            <div class="stat-lbl">1ª op.</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-num" style="color:var(--c-mat)">${p2count}</div>
+            <div class="stat-lbl">2ª op.</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-num" style="color:var(--c-hum)">${p3count}</div>
+            <div class="stat-lbl">3ª op.</div>
+          </div>
+          <div class="stat-block">
+            <div class="stat-num" style="color:var(--ink-soft)">${p4count}</div>
+            <div class="stat-lbl">4ª op.</div>
+          </div>
+          <div class="stat-sep"></div>
+          <div class="cap-wrap">
+            <div class="cap-row">
+              <span class="cap-label">Vagas preenchidas</span>
+              <span class="cap-count">${totalAssigned} / ${capacity}</span>
+            </div>
+            <div class="cap-track">
+              <div class="cap-fill ${totalAssigned>capacity?"over":""}" style="width:${fillPct}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${sectionsHtml || '<div class="empty-state"><p>Nenhum candidato para este professor.</p></div>'}
+
+      <div class="draw-bar">
+        <div class="draw-bar-info">${drawBarInfo}</div>
+      </div>`;
+  }
+
+  function toggleSection(id) {
+    const sec = document.getElementById("sec-"+id);
+    if (sec) sec.classList.toggle("open");
+  }
+
+  function togglePin(prof, key) {
+    if (!pinned[prof]) pinned[prof] = new Set();
+    if (pinned[prof].has(key)) {
+      pinned[prof].delete(key);
+    } else {
+      const alreadyPinned = pinned[prof].size;
+      const cap = ADMIN_CONFIG.capacidadeMax;
+      if (alreadyPinned >= cap) {
+        showToast(`Limite de ${cap} fixados atingido para ${prof}.`);
+        event.target.checked = false;
+        return;
+      }
+      pinned[prof].add(key);
+    }
+    if (selectedProf === prof) {
+      const detail = document.getElementById("prof-detail");
+      if (detail) detail.innerHTML = buildProfDetail(prof, profMap[prof]);
+    }
+  }
+
+  // ============================================================
+  // DRAW: 4 individual rounds
+  // ============================================================
+
+  const ROUND_COLORS = { 1:"#C0321A", 2:"#1857A4", 3:"#9E6318", 4:"#8A7F79" };
+  const roundCounts  = { pinned:0, 1:0, 2:0, 3:0, 4:0 };
+  let   roundsDone   = new Set();
+
+  function countAssigned(prof) {
+    return Object.values(assignments).filter(p => p === prof).length;
+  }
+
+  function showRoundButtons() {
+    const wrap = document.getElementById("round-buttons");
+    wrap.style.display = "flex";
+    renderRoundButtons();
+  }
+
+  function renderRoundButtons() {
+    const wrap = document.getElementById("round-buttons");
+    const labels = ["1ª opção", "2ª opção", "3ª opção", "4ª opção"];
+
+    wrap.innerHTML = labels.map((lbl, i) => {
+      const r     = i + 1;
+      const done  = roundsDone.has(r);
+      const color = ROUND_COLORS[r];
+      const disabled = !done && r > 1 && !roundsDone.has(r - 1) ? "disabled" : "";
+      const icon  = done ? "✓" : r;
+      const style = done
+        ? `background:${color};color:#fff;border-color:${color};opacity:0.7;cursor:default`
+        : `background:${color};color:#fff;border-color:${color}`;
+      return `
+        <button class="btn" style="${style}" onclick="execRound(${r})" ${disabled} id="btn-round-${r}">
+          <span style="font-size:0.9rem;font-weight:700;">${icon}</span>
+          Rodada ${r} — ${lbl}
+          ${done ? `<span style="font-size:0.75rem;opacity:0.85;">(${roundCounts[r]})</span>` : ""}
+        </button>`;
+    }).join("");
+  }
+
+  function applyPins() {
+    for (const [prof, pinnedSet] of Object.entries(pinned)) {
+      for (const k of pinnedSet) {
+        if (!assignments[k]) {
+          assignments[k]     = prof;
+          assignmentRound[k] = 0;
+          roundCounts.pinned++;
+        }
+      }
+    }
+  }
+
+  function execRound(round) {
+    if (roundsDone.has(round)) return;
+
+    if (round === 1) applyPins();
+
+    const capacity = ADMIN_CONFIG.capacidadeMax;
+    const pool = {};
+
+    votes.forEach(v => {
+      const k = studentKey(v);
+      if (assignments[k]) return;
+      const prof = v[`opcao${round}_tutor`];
+      if (!prof) return;
+      if (!pool[prof]) pool[prof] = [];
+      pool[prof].push(k);
+    });
+
+    let count = 0;
+    shuffle(Object.keys(pool)).forEach(prof => {
+      const spots = capacity - countAssigned(prof);
+      if (spots <= 0) return;
+      const cands    = pool[prof];
+      const toAssign = cands.length <= spots
+        ? cands
+        : shuffle(cands).slice(0, spots);
+
+      toAssign.forEach(k => {
+        assignments[k]     = prof;
+        assignmentRound[k] = round;
+        count++;
+      });
+    });
+
+    roundCounts[round] = count;
+    roundsDone.add(round);
+
+    // Round 4: force-assign remaining
+    if (round === 4) {
+      const seen = new Set();
+      const remaining = [];
+      votes.forEach(v => {
+        const k = studentKey(v);
+        if (assignments[k] || seen.has(k)) return;
+        seen.add(k);
+        remaining.push(k);
+      });
+
+      if (remaining.length > 0) {
+        const slots = [];
+        Object.keys(profMap).forEach(prof => {
+          const spots = capacity - countAssigned(prof);
+          for (let i = 0; i < spots; i++) slots.push(prof);
+        });
+
+        const shuffledStudents = shuffle(remaining);
+        const shuffledSlots    = shuffle(slots);
+        let extra = 0;
+        shuffledStudents.forEach((k, i) => {
+          if (i >= shuffledSlots.length) return;
+          assignments[k]     = shuffledSlots[i];
+          assignmentRound[k] = 4;
+          count++;
+          extra++;
+        });
+        roundCounts[round] = count;
+      }
+    }
+
+    const total      = Object.keys(assignments).length;
+    const unassigned = getUnassignedStudents();
+
+    showToast(`Rodada ${round}: ${count} atribuídos. Total: ${total}. Sem tutor: ${unassigned.length}.`);
+
+        // Update all UI
+    updateRoundSummary();
+    renderRoundButtons();
+    renderUnassignedPanel();
+    renderDistribuicaoTab();
+    refreshResultTab();
+  }
+
+  // ============================================================
+  // UNASSIGNED PANEL (above dist layout)
+  // ============================================================
+  function renderUnassignedPanel() {
+    const wrap = document.getElementById("unassigned-panel-wrap");
+    const unassigned = getUnassignedStudents();
+
+    if (!roundsDone.size || unassigned.length === 0) {
+      wrap.innerHTML = "";
+      return;
+    }
+
+    const rows = unassigned.map((v, i) => {
+      const opts = [];
+      for (let p = 1; p <= 4; p++) {
+        const t = v[`opcao${p}_tutor`];
+        if (t) opts.push(`${p}ª: ${t}`);
+      }
+      return `
+        <div class="unassigned-student-row">
+          <span class="us-index">${i+1}</span>
+          <span class="us-name">${esc(v.nome)}</span>
+          <span class="us-turma">${esc(v.turma)}</span>
+          <span class="us-options" title="${esc(opts.join(' | '))}">${esc(opts.join(' · '))}</span>
+        </div>`;
+    }).join("");
+
+    wrap.innerHTML = `
+      <div class="unassigned-panel" id="unassigned-panel">
+        <div class="unassigned-header" onclick="document.getElementById('unassigned-panel').classList.toggle('open')">
+          <span class="unassigned-icon">⚠️</span>
+          <span class="unassigned-title">Alunos sem tutor após rodada(s)</span>
+          <span class="unassigned-count-badge">${unassigned.length}</span>
+          <span class="unassigned-chevron">▼</span>
+        </div>
+        <div class="unassigned-body">
+          <div class="search-box">
+            <input type="text" class="search-input" placeholder="Buscar por nome ou turma…"
+                   oninput="filterUnassignedPanel(this.value)" />
+          </div>
+          <div id="unassigned-panel-list">
+            ${rows}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function filterUnassignedPanel(query) {
+    const rows = document.querySelectorAll('#unassigned-panel-list .unassigned-student-row');
+    const q = query.toLowerCase().trim();
+    rows.forEach(row => {
+      const name = row.querySelector('.us-name')?.textContent.toLowerCase() || '';
+      const turma = row.querySelector('.us-turma')?.textContent.toLowerCase() || '';
+      row.style.display = (!q || name.includes(q) || turma.includes(q)) ? '' : 'none';
+    });
+  }
+
+  function updateRoundSummary() {
+    const total      = Object.keys(assignments).length;
+    const unassigned = votes.length - total;
+    const el         = document.getElementById("round-summary");
+    el.style.display = "block";
+
+    const items = [];
+    if (roundCounts.pinned) items.push(
+      `<span style="font-size:0.8rem;color:var(--ink-soft);">📌 Fixados: <strong style="color:var(--ink)">${roundCounts.pinned}</strong></span>`
+    );
+    [1,2,3,4].forEach(r => {
+      if (!roundsDone.has(r)) return;
+      items.push(`
+        <span style="font-size:0.8rem;color:var(--ink-soft);">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${ROUND_COLORS[r]};margin-right:4px;vertical-align:middle;"></span>
+          Rodada ${r}: <strong style="color:var(--ink)">${roundCounts[r]}</strong>
+        </span>`);
+    });
+
+    const statusMsg = unassigned > 0
+      ? `<span style="color:var(--warn);font-weight:700;font-size:0.8rem;cursor:pointer;" onclick="selectProfessor('__unassigned__')">⚠ Sem tutor: ${unassigned} — clique para ver</span>`
+      : `<span style="color:var(--green);font-weight:700;font-size:0.8rem;">✓ Todos os ${total} alunos atribuídos</span>`;
+
+    el.innerHTML = `
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+                  padding:13px 18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+        <strong style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink-soft);">Progresso</strong>
+        ${items.join("")}
+        <span style="color:var(--ink-soft);font-size:0.8rem;">Total: <strong style="color:var(--ink)">${total}</strong></span>
+        ${statusMsg}
+      </div>`;
+  }
+
+  function resetAll() {
+    if (!confirm("Resetar todas as seleções e sorteios?")) return;
+    pinned = {};
+    assignments = {};
+    assignmentRound = {};
+    selectedProf = null;
+    resultFilter = null;
+    roundsDone = new Set();
+    Object.assign(roundCounts, { pinned:0, 1:0, 2:0, 3:0, 4:0 });
+    document.getElementById("round-summary").style.display = "none";
+    document.getElementById("unassigned-panel-wrap").innerHTML = "";
+    renderRoundButtons();
+    renderDistribuicaoTab();
+    document.getElementById("resultado-content").innerHTML =
+      `<div class="empty-state"><span class="empty-icon">🎯</span><p>Faça a distribuição primeiro.</p></div>`;
+    document.getElementById("btn-export").disabled = true;
+    document.getElementById("btn-pdf").disabled = true;
+    showToast("Tudo resetado.");
+  }
+
+  function isProfDone(prof) {
+    const assigned = Object.values(assignments).filter(p => p===prof).length;
+    return assigned >= ADMIN_CONFIG.capacidadeMax;
+  }
+
+  function uniqueCandidates(prof) {
+    const data = profMap[prof];
+    if (!data) return [];
+    const seen = new Set();
+    const all  = [...data.p1,...data.p2,...data.p3,...data.p4];
+    return all.filter(s => { if (seen.has(s.key)) return false; seen.add(s.key); return true; });
+  }
+
+  // ============================================================
+  // TAB 3: RESULTADO
+  // ============================================================
+  function getVoteOption(v) {
+    const k = studentKey(v);
+    const prof = assignments[k];
+    if (!prof) return 0;
+    for (let p = 1; p <= 4; p++) {
+      if (v[`opcao${p}_tutor`] === prof) return p;
+    }
+    return 0;
+  }
+
+  function setResultFilter(f) {
+    resultFilter = resultFilter === f ? null : f;
+    refreshResultTab();
+  }
+
+  function refreshResultTab() {
+    if (!Object.keys(assignments).length) return;
+
+    let cnt = [0,0,0,0,0];
+    votes.forEach(v => {
+      const opt = getVoteOption(v);
+      cnt[opt]++;
+    });
+
+    const filterLabels = { 0:"Sem tutor", 1:"1ª opção", 2:"2ª opção", 3:"3ª opção", 4:"4ª opção" };
+    const filterColors = { 0:"var(--warn)", 1:"var(--accent)", 2:"var(--c-mat)", 3:"var(--c-hum)", 4:"var(--ink-soft)" };
+
+    const stats = `
+      <div class="result-stats">
+        <div class="result-stat-card clickable ${resultFilter===1?'active-filter':''}" onclick="setResultFilter(1)">
+          <div class="result-stat-num" style="color:var(--accent)">${cnt[1]}</div>
+          <div class="result-stat-lbl">1ª opção</div>
+        </div>
+        <div class="result-stat-card clickable ${resultFilter===2?'active-filter':''}" onclick="setResultFilter(2)">
+          <div class="result-stat-num" style="color:var(--c-mat)">${cnt[2]}</div>
+          <div class="result-stat-lbl">2ª opção</div>
+        </div>
+        <div class="result-stat-card clickable ${resultFilter===3?'active-filter':''}" onclick="setResultFilter(3)">
+          <div class="result-stat-num" style="color:var(--c-hum)">${cnt[3]}</div>
+          <div class="result-stat-lbl">3ª opção</div>
+        </div>
+        <div class="result-stat-card clickable ${resultFilter===4?'active-filter':''}" onclick="setResultFilter(4)">
+          <div class="result-stat-num" style="color:var(--ink-soft)">${cnt[4]}</div>
+          <div class="result-stat-lbl">4ª opção</div>
+        </div>
+        ${cnt[0] ? `
+          <div class="result-stat-card clickable ${resultFilter===0?'active-filter':''}" onclick="setResultFilter(0)" style="border-color:#FECACA;">
+            <div class="result-stat-num" style="color:var(--warn)">${cnt[0]}</div>
+            <div class="result-stat-lbl">Sem tutor</div>
+          </div>` : ""}
+      </div>
+      ${resultFilter !== null ? `
+        <div style="margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:0.82rem;color:var(--ink-mid);">
+            Filtrando: <strong style="color:${filterColors[resultFilter]}">${filterLabels[resultFilter]}</strong>
+            (${cnt[resultFilter]} aluno${cnt[resultFilter]!==1?'s':''})
+          </span>
+          <button class="btn btn-outline btn-sm" onclick="setResultFilter(null)">Limpar filtro</button>
+        </div>` : ""}`;
+
+    // Filter votes
+    const filteredVotes = resultFilter !== null
+      ? votes.filter(v => getVoteOption(v) === resultFilter)
+      : votes;
+
+    const rows = filteredVotes.map((v, i) => {
+      const k    = studentKey(v);
+      const prof = assignments[k] || "—";
+      const isPinnedHere = prof !== "—" && pinned[prof] && pinned[prof].has(k);
+      let via = "—", area = "";
+      if (prof !== "—") {
+        for (let p = 1; p <= 4; p++) {
+          if (v[`opcao${p}_tutor`] === prof) {
+            via = `${p}ª opção${isPinnedHere ? " (fixado)" : ""}`;
+            area = v[`opcao${p}_area`];
+            break;
+          }
+        }
+      }
+      const pillClass = via.startsWith("1") ? "p1" : via.startsWith("2") ? "p2" : via.startsWith("3") ? "p3" : "p4";
+      const rowStyle = prof === "—" ? 'style="background:var(--warn-bg);"' : "";
+      return `<tr ${rowStyle}>
+        <td>${i+1}</td>
+        <td><strong>${esc(v.nome)}</strong></td>
+        <td>${esc(v.turma)}</td>
+        <td>${prof !== "—" ? `<strong>${esc(prof)}</strong>` : `<span style="color:var(--warn);font-weight:700;">⚠ Sem tutor</span>`}</td>
+        <td>${area ? `<span class="area-dot ${areaDot(area)}"></span>${esc(area)}` : "—"}</td>
+        <td>${via !== "—" ? `<span class="priority-pill ${pillClass}">${via}</span>` : `<span class="s-badge badge-unassigned">não atribuído</span>`}</td>
+      </tr>`;
+    }).join("");
+
+    document.getElementById("resultado-content").innerHTML = stats + `
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>#</th><th>Aluno</th><th>Turma</th>
+          <th>Tutor</th><th>Área</th><th>Como obteve</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+
+    document.getElementById("btn-export").disabled = false;
+    document.getElementById("btn-pdf").disabled = false;
+  }
+
+  // ============================================================
+  // EXPORT CSV
+  // ============================================================
+  function exportCSV() {
+    const csvRows = [["Nome","Turma","Tutor","Área","Como obteve"].join(",")];
+    votes.forEach(v => {
+      const k = studentKey(v);
+      const prof = assignments[k] || "";
+      const isPinnedHere = prof && pinned[prof] && pinned[prof].has(k);
+      let via = "", area = "";
+      if (prof) {
+        for (let p = 1; p <= 4; p++) {
+          if (v[`opcao${p}_tutor`] === prof) {
+            via = `${p}ª opção${isPinnedHere ? " (fixado)" : ""}`;
+            area = v[`opcao${p}_area`];
+            break;
+          }
+        }
+      }
+      csvRows.push([v.nome, v.turma, prof, area, via].map(c => {
+        const s = String(c || "");
+        return s.includes(",") || s.includes('"') ? `"${s.replace(/"/g, '""')}"` : s;
+      }).join(","));
+    });
+    const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `tutores-${ADMIN_CONFIG.anoLetivo}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function safeid(s) { return String(s).replace(/[^a-z0-9]/gi, "_"); }
+
+  function gerarPDF() {
+    const { jsPDF } = window.jspdf;
+
+    if (!Object.keys(assignments).length) {
+        showToast("Execute ao menos uma rodada antes de gerar o PDF.");
+        return;
+    }
+
+    const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const marginLeft = 20;
+    const marginRight = 20;
+    const marginTop = 25;
+    const marginBottom = 20;
+    const usableWidth = pageWidth - marginLeft - marginRight;
+
+    // Gather assignments per professor
+    const profStudents = {};
+    votes.forEach(v => {
+        const k = studentKey(v);
+        const prof = assignments[k];
+        if (!prof) return;
+        if (!profStudents[prof]) profStudents[prof] = [];
+
+        let via = "";
+        let area = "";
+        for (let p = 1; p <= 4; p++) {
+            if (v[`opcao${p}_tutor`] === prof) {
+                via = `${p}ª opção`;
+                area = v[`opcao${p}_area`];
+                break;
+            }
+        }
+
+        profStudents[prof].push({
+            nome: v.nome,
+            turma: v.turma,
+            area: area,
+            via: via
+        });
+    });
+
+    const profNames = Object.keys(profStudents).sort();
+
+    // Unassigned students
+    const unassigned = getUnassignedStudents();
+
+    // Colors
+    const accentRGB = [192, 50, 26];
+    const inkRGB = [24, 18, 14];
+    const inkSoftRGB = [138, 127, 121];
+    const borderRGB = [214, 207, 196];
+    const greenRGB = [26, 120, 69];
+    const headerBgRGB = [250, 250, 248];
+    const warnRGB = [220, 38, 38];
+
+    const areaColors = {
+        "Linguagens":           [78, 66, 166],
+        "Matemática":           [24, 87, 164],
+        "Ciências Humanas":     [158, 99, 24],
+        "Ciências da Natureza": [26, 120, 69],
+    };
+
+    // ---- Helper functions ----
+    function addHeader(doc) {
+        // Top accent bar
+        doc.setFillColor(...accentRGB);
+        doc.rect(0, 0, pageWidth, 3, 'F');
+
+        // Dark header
+        doc.setFillColor(...inkRGB);
+        doc.rect(0, 3, pageWidth, 18, 'F');
+
+        // School name
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(6.5);
+        doc.setTextColor(255, 255, 255);
+        doc.text(ADMIN_CONFIG.escola.toUpperCase(), marginLeft, 11);
+
+        // Title
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.text("Distribuição de Tutores — " + ADMIN_CONFIG.anoLetivo, marginLeft, 17);
+
+        // Badge
+        const badgeText = "RELATÓRIO";
+        doc.setFontSize(5.5);
+        const badgeWidth = doc.getTextWidth(badgeText) + 8;
+        doc.setFillColor(...accentRGB);
+        doc.roundedRect(pageWidth - marginRight - badgeWidth, 9, badgeWidth, 8, 1.5, 1.5, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.text(badgeText, pageWidth - marginRight - badgeWidth + 4, 14.2);
+    }
+
+    function addFooter(doc, pageNum, totalPages) {
+        doc.setDrawColor(...borderRGB);
+        doc.setLineWidth(0.3);
+        doc.line(marginLeft, pageHeight - 12, pageWidth - marginRight, pageHeight - 12);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7);
+        doc.setTextColor(...inkSoftRGB);
+
+        const dateStr = new Date().toLocaleDateString('pt-BR', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+        doc.text(`Gerado em ${dateStr}`, marginLeft, pageHeight - 7);
+        doc.text(`Página ${pageNum} de ${totalPages}`, pageWidth - marginRight, pageHeight - 7, { align: 'right' });
+    }
+
+    function drawProfPage(doc, profName, students, profData) {
+        let y = marginTop + 5;
+
+        // Area color
+        const area = profData ? profData.area : "";
+        const aColor = areaColors[area] || inkSoftRGB;
+
+        // Color bar on left
+        doc.setFillColor(...aColor);
+        doc.rect(marginLeft, y, 3, 18, 'F');
+
+        // Professor name
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.setTextColor(...inkRGB);
+        doc.text(profName, marginLeft + 7, y + 8);
+
+        // Area pill
+        if (area) {
+            const pillText = area.toUpperCase();
+            doc.setFontSize(6);
+            const pillW = doc.getTextWidth(pillText) + 8;
+            const pillX = marginLeft + 7 + doc.getTextWidth(profName) * (16/6) * 0.18 + 5;
+
+            // Recalculate with proper font
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            const nameWidth = doc.getTextWidth(profName);
+
+            doc.setFontSize(6);
+            const pw = doc.getTextWidth(pillText) + 8;
+            const px = marginLeft + 7 + nameWidth + 5;
+
+            doc.setFillColor(...aColor);
+            doc.roundedRect(px, y + 3, pw, 7, 1, 1, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.text(pillText, px + 4, y + 8);
+        }
+
+        // Stats line
+        y += 14;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(...inkSoftRGB);
+        doc.text(`${students.length} aluno(s) atribuído(s)  ·  Limite: ${ADMIN_CONFIG.capacidadeMax}`, marginLeft + 7, y + 3);
+
+        // Capacity bar
+        y += 8;
+        const barWidth = 60;
+        const barHeight = 4;
+        const fillPct = Math.min(1, students.length / ADMIN_CONFIG.capacidadeMax);
+
+        doc.setFillColor(237, 231, 220);
+        doc.roundedRect(marginLeft + 7, y, barWidth, barHeight, 2, 2, 'F');
+
+        const fillColor = students.length > ADMIN_CONFIG.capacidadeMax ? accentRGB : greenRGB;
+        doc.setFillColor(...fillColor);
+        if (fillPct > 0) {
+            doc.roundedRect(marginLeft + 7, y, barWidth * fillPct, barHeight, 2, 2, 'F');
+        }
+
+        doc.setFontSize(7);
+        doc.setTextColor(...inkRGB);
+        doc.setFont("helvetica", "bold");
+        doc.text(`${students.length}/${ADMIN_CONFIG.capacidadeMax}`, marginLeft + 7 + barWidth + 4, y + 3.2);
+
+        // Separator
+        y += 10;
+        doc.setDrawColor(...borderRGB);
+        doc.setLineWidth(0.3);
+        doc.line(marginLeft, y, pageWidth - marginRight, y);
+        y += 6;
+
+        // Table header
+        const colX = {
+            num: marginLeft + 2,
+            nome: marginLeft + 12,
+            turma: pageWidth - marginRight - 55,
+            via: pageWidth - marginRight - 25
+        };
+
+        doc.setFillColor(...headerBgRGB);
+        doc.rect(marginLeft, y - 3, usableWidth, 8, 'F');
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(6.5);
+        doc.setTextColor(...inkSoftRGB);
+        doc.text("#", colX.num, y + 2);
+        doc.text("ALUNO", colX.nome, y + 2);
+        doc.text("TURMA", colX.turma, y + 2);
+        doc.text("VIA", colX.via, y + 2);
+
+        doc.setDrawColor(...borderRGB);
+        doc.line(marginLeft, y + 5, pageWidth - marginRight, y + 5);
+        y += 10;
+
+        // Student rows
+        students.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+        students.forEach((s, i) => {
+            // Check if we need a new page
+            if (y > pageHeight - marginBottom - 10) {
+                doc.addPage();
+                addHeader(doc);
+                y = marginTop + 8;
+
+                // Continuation label
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(10);
+                doc.setTextColor(...inkRGB);
+                doc.text(`${profName} (continuação)`, marginLeft, y + 4);
+                y += 12;
+
+                // Table header again
+                doc.setFillColor(...headerBgRGB);
+                doc.rect(marginLeft, y - 3, usableWidth, 8, 'F');
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(6.5);
+                doc.setTextColor(...inkSoftRGB);
+                doc.text("#", colX.num, y + 2);
+                doc.text("ALUNO", colX.nome, y + 2);
+                doc.text("TURMA", colX.turma, y + 2);
+                doc.text("VIA", colX.via, y + 2);
+
+                doc.line(marginLeft, y + 5, pageWidth - marginRight, y + 5);
+                y += 10;
+            }
+
+            // Zebra stripe
+            if (i % 2 === 0) {
+                doc.setFillColor(250, 250, 248);
+                doc.rect(marginLeft, y - 3.5, usableWidth, 7, 'F');
+            }
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8);
+            doc.setTextColor(...inkSoftRGB);
+            doc.text(String(i + 1), colX.num, y);
+
+            doc.setTextColor(...inkRGB);
+            doc.setFont("helvetica", "bold");
+            doc.text(s.nome, colX.nome, y);
+
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(...inkSoftRGB);
+            doc.text(s.turma, colX.turma, y);
+
+            // Via pill
+            if (s.via) {
+                const viaColor = s.via.startsWith("1") ? accentRGB
+                    : s.via.startsWith("2") ? [24, 87, 164]
+                    : s.via.startsWith("3") ? [158, 99, 24]
+                    : inkSoftRGB;
+
+                doc.setFontSize(5.5);
+                doc.setFont("helvetica", "bold");
+                const viaText = s.via.toUpperCase();
+                const viaW = doc.getTextWidth(viaText) + 6;
+
+                doc.setFillColor(...viaColor);
+                doc.roundedRect(colX.via, y - 3, viaW, 5.5, 1, 1, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.text(viaText, colX.via + 3, y);
+            }
+
+            // Row separator
+            doc.setDrawColor(234, 228, 218);
+            doc.setLineWidth(0.15);
+            doc.line(marginLeft, y + 3.5, pageWidth - marginRight, y + 3.5);
+
+            y += 7;
+        });
+
+        return y;
+    }
+
+    // ============================================================
+    // BUILD PDF
+    // ============================================================
+
+    // First pass: count pages
+    let totalPages = profNames.length;
+    if (unassigned.length > 0) totalPages++;
+
+    // Recalculate with overflow
+    totalPages = 0;
+    const pagesPerProf = {};
+    profNames.forEach(prof => {
+        const students = profStudents[prof];
+        let linesPerPage = Math.floor((pageHeight - marginTop - marginBottom - 55) / 7);
+        let linesFirstPage = Math.floor((pageHeight - marginTop - marginBottom - 75) / 7);
+        let pages = 1;
+        if (students.length > linesFirstPage) {
+            pages += Math.ceil((students.length - linesFirstPage) / linesPerPage);
+        }
+        pagesPerProf[prof] = pages;
+        totalPages += pages;
+    });
+
+    // Summary page
+    totalPages += 1;
+
+    if (unassigned.length > 0) totalPages += 1;
+
+    let currentPage = 1;
+
+    // ---- PAGE 1: SUMMARY ----
+    addHeader(doc);
+
+    let y = marginTop + 8;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(...inkRGB);
+    doc.text("Resumo da Distribuição", marginLeft, y);
+    y += 10;
+
+    // Stats
+    const totalAssigned = Object.keys(assignments).length;
+    const totalVotes = votes.length;
+    const totalUnassigned = unassigned.length;
+
+    let cnt = [0, 0, 0, 0, 0];
+    votes.forEach(v => {
+        const k = studentKey(v);
+        const prof = assignments[k];
+        if (!prof) { cnt[0]++; return; }
+        for (let p = 1; p <= 4; p++) {
+            if (v[`opcao${p}_tutor`] === prof) { cnt[p]++; return; }
+        }
+        cnt[0]++;
+    });
+
+    // Summary boxes
+    const boxData = [
+        { label: "Total de Alunos", value: totalVotes, color: inkRGB },
+        { label: "Atribuídos", value: totalAssigned, color: greenRGB },
+        { label: "1ª Opção", value: cnt[1], color: accentRGB },
+        { label: "2ª Opção", value: cnt[2], color: [24, 87, 164] },
+        { label: "3ª Opção", value: cnt[3], color: [158, 99, 24] },
+        { label: "4ª Opção", value: cnt[4], color: inkSoftRGB },
+    ];
+    if (cnt[0] > 0) boxData.push({ label: "Sem Tutor", value: cnt[0], color: warnRGB });
+
+    const boxWidth = 23;
+    const boxGap = 3;
+    let bx = marginLeft;
+    boxData.forEach(bd => {
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(...borderRGB);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(bx, y, boxWidth, 18, 2, 2, 'FD');
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor(...bd.color);
+        doc.text(String(bd.value), bx + boxWidth / 2, y + 9, { align: 'center' });
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(5);
+        doc.setTextColor(...inkSoftRGB);
+        doc.text(bd.label.toUpperCase(), bx + boxWidth / 2, y + 15, { align: 'center' });
+
+        bx += boxWidth + boxGap;
+    });
+
+    y += 26;
+
+    // Professor summary table
+    doc.setDrawColor(...borderRGB);
+    doc.line(marginLeft, y, pageWidth - marginRight, y);
+    y += 6;
+
+    doc.setFillColor(...headerBgRGB);
+    doc.rect(marginLeft, y - 3, usableWidth, 8, 'F');
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.5);
+    doc.setTextColor(...inkSoftRGB);
+    doc.text("TUTOR", marginLeft + 4, y + 2);
+    doc.text("ÁREA", marginLeft + 65, y + 2);
+    doc.text("ALUNOS", marginLeft + 120, y + 2);
+    doc.text("VAGAS", marginLeft + 140, y + 2);
+
+    doc.line(marginLeft, y + 5, pageWidth - marginRight, y + 5);
+    y += 10;
+
+    profNames.forEach((prof, i) => {
+        if (y > pageHeight - marginBottom - 10) {
+            doc.addPage();
+            addHeader(doc);
+            currentPage++;
+            y = marginTop + 8;
+        }
+
+        const students = profStudents[prof] || [];
+        const profData = profMap[prof];
+        const area = profData ? profData.area : "";
+        const spots = ADMIN_CONFIG.capacidadeMax - students.length;
+
+        if (i % 2 === 0) {
+            doc.setFillColor(250, 250, 248);
+            doc.rect(marginLeft, y - 3.5, usableWidth, 7, 'F');
+        }
+
+        // Color dot
+        const aColor = areaColors[area] || inkSoftRGB;
+        doc.setFillColor(...aColor);
+        doc.circle(marginLeft + 4, y - 0.5, 1.5, 'F');
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(...inkRGB);
+        doc.text(prof, marginLeft + 9, y);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7);
+        doc.setTextColor(...inkSoftRGB);
+        doc.text(area, marginLeft + 65, y);
+
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(...inkRGB);
+        doc.text(String(students.length), marginLeft + 125, y);
+
+        const spotsColor = spots <= 0 ? greenRGB : inkSoftRGB;
+        doc.setTextColor(...spotsColor);
+        doc.text(spots <= 0 ? "CHEIO" : String(spots), marginLeft + 143, y);
+
+        doc.setDrawColor(234, 228, 218);
+        doc.setLineWidth(0.15);
+        doc.line(marginLeft, y + 3.5, pageWidth - marginRight, y + 3.5);
+
+        y += 7;
+    });
+
+    addFooter(doc, currentPage, totalPages);
+
+    // ---- PROFESSOR PAGES ----
+    profNames.forEach(prof => {
+        doc.addPage();
+        currentPage++;
+
+        addHeader(doc);
+
+        const students = profStudents[prof];
+        const profData = profMap[prof];
+        drawProfPage(doc, prof, students, profData);
+
+        addFooter(doc, currentPage, totalPages);
+    });
+
+    // ---- UNASSIGNED PAGE ----
+    if (unassigned.length > 0) {
+        doc.addPage();
+        currentPage++;
+
+        addHeader(doc);
+
+        let y = marginTop + 5;
+
+        // Warning bar
+        doc.setFillColor(...warnRGB);
+        doc.rect(marginLeft, y, 3, 14, 'F');
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor(...warnRGB);
+        doc.text("Alunos sem tutor", marginLeft + 7, y + 7);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(...inkSoftRGB);
+        doc.text(`${unassigned.length} aluno(s) não atribuído(s)`, marginLeft + 7, y + 12);
+
+        y += 20;
+
+        // Separator
+        doc.setDrawColor(...borderRGB);
+        doc.line(marginLeft, y, pageWidth - marginRight, y);
+        y += 6;
+
+        // Table
+        const colX = {
+            num: marginLeft + 2,
+            nome: marginLeft + 12,
+            turma: pageWidth - marginRight - 55,
+            op1: pageWidth - marginRight - 30
+        };
+
+        doc.setFillColor(...headerBgRGB);
+        doc.rect(marginLeft, y - 3, usableWidth, 8, 'F');
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(6.5);
+        doc.setTextColor(...inkSoftRGB);
+        doc.text("#", colX.num, y + 2);
+        doc.text("ALUNO", colX.nome, y + 2);
+        doc.text("TURMA", colX.turma, y + 2);
+        doc.text("1ª OPÇÃO", colX.op1, y + 2);
+
+        doc.line(marginLeft, y + 5, pageWidth - marginRight, y + 5);
+        y += 10;
+
+        unassigned.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+        unassigned.forEach((v, i) => {
+            if (y > pageHeight - marginBottom - 10) {
+                doc.addPage();
+                addHeader(doc);
+                currentPage++;
+                y = marginTop + 8;
+            }
+
+            if (i % 2 === 0) {
+                doc.setFillColor(254, 242, 242);
+                doc.rect(marginLeft, y - 3.5, usableWidth, 7, 'F');
+            }
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8);
+            doc.setTextColor(...inkSoftRGB);
+            doc.text(String(i + 1), colX.num, y);
+
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(...inkRGB);
+            doc.text(v.nome, colX.nome, y);
+
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(...inkSoftRGB);
+            doc.text(v.turma, colX.turma, y);
+            doc.text(v.opcao1_tutor || "—", colX.op1, y);
+
+            doc.setDrawColor(234, 228, 218);
+            doc.setLineWidth(0.15);
+            doc.line(marginLeft, y + 3.5, pageWidth - marginRight, y + 3.5);
+
+            y += 7;
+        });
+
+        addFooter(doc, currentPage, totalPages);
+    }
+
+    // ---- Add footers to page 1 ----
+    doc.setPage(1);
+    addFooter(doc, 1, totalPages);
+
+    // ---- Save ----
+    doc.save(`distribuicao-tutores-${ADMIN_CONFIG.anoLetivo}.pdf`);
+    showToast("PDF gerado com sucesso!");
+}
+</script>
+</body>
+</html>

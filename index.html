@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Votação de Tutores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ===== TOKENS ===== */
+    :root {
+      --ink:         #18120E;
+      --ink-mid:     #4B3F38;
+      --ink-soft:    #8A7F79;
+      --paper:       #F6F2EB;
+      --paper-mid:   #EDE7DC;
+      --surface:     #FFFFFF;
+      --border:      #D6CFC4;
+      --border-soft: #EAE4DA;
+
+      --accent:      #C0321A;
+      --accent-dark: #9B2614;
+      --accent-bg:   #FBF0ED;
+
+      --c-ling:  #4E42A6;
+      --c-mat:   #1857A4;
+      --c-hum:   #9E6318;
+      --c-nat:   #1A7845;
+
+      --bg-ling: #EEEDF8;
+      --bg-mat:  #E8EFF8;
+      --bg-hum:  #F8F1E4;
+      --bg-nat:  #E6F4EC;
+
+      --ff-display: 'Fraunces', Georgia, serif;
+      --ff-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+
+      --radius-sm: 6px;
+      --radius:    10px;
+      --radius-lg: 14px;
+
+      --step-ease: cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--ff-body);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* ===== HEADER ===== */
+    .site-header {
+      background: var(--ink);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .site-header::before {
+      content: '';
+      display: block;
+      height: 4px;
+      background: var(--accent);
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px 24px 32px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 12px;
+    }
+
+    .header-school {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 8px;
+    }
+
+    .header-title {
+      font-family: var(--ff-display);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .header-year {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      text-align: right;
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+
+    .header-ornament {
+      position: absolute;
+      right: 0; top: 0;
+      width: 180px; height: 100%;
+      opacity: 0.04;
+      background-image:
+        repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 50%),
+        repeating-linear-gradient(-45deg, #fff 0, #fff 1px, transparent 0, transparent 50%);
+      background-size: 16px 16px;
+      pointer-events: none;
+    }
+
+    /* ===== PROGRESS ===== */
+    #progress-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .progress-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .progress-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 4px 12px;
+      position: relative;
+    }
+
+    .progress-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 27px;
+      left: calc(50% + 14px);
+      right: calc(-50% + 14px);
+      height: 1.5px;
+      background: var(--border);
+      transition: background 0.4s;
+    }
+
+    .progress-step.done:not(:last-child)::after { background: var(--accent); }
+
+    .step-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.35s var(--step-ease);
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-step.active .step-circle {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .progress-step.done .step-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .progress-step.done .step-circle::after {
+      content: '';
+      display: block;
+      width: 8px; height: 5px;
+      border-left: 1.5px solid #fff;
+      border-bottom: 1.5px solid #fff;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+
+    .progress-step.done .step-num { display: none; }
+
+    .step-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-top: 6px;
+      text-align: center;
+      line-height: 1.3;
+      transition: color 0.3s;
+    }
+
+    .progress-step.active .step-label { color: var(--ink); }
+    .progress-step.done  .step-label  { color: var(--accent); }
+
+    /* ===== MAIN ===== */
+    main {
+      max-width: 680px;
+      margin: 32px auto 64px;
+      padding: 0 20px;
+    }
+
+    .step-panel {
+      animation: stepIn 0.25s var(--step-ease) both;
+    }
+
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .step-title {
+      font-family: var(--ff-display);
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      font-size: 0.875rem;
+      color: var(--ink-soft);
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .step-rule {
+      width: 40px;
+      height: 2px;
+      background: var(--accent);
+      margin: 10px 0 22px;
+    }
+
+    /* ===== SURFACE ===== */
+    .surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 12px;
+    }
+
+    /* ===== FORM ===== */
+    .field { margin-bottom: 20px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--ff-body);
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--surface);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(24,18,14,0.08);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%238A7F79' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+      cursor: pointer;
+    }
+
+    /* ===== STEP 2 — SEQUENTIAL AREA SELECTION ===== */
+
+    /* Slots row */
+    .choice-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .choice-slot {
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      transition: all 0.2s var(--step-ease);
+    }
+
+    .choice-slot.empty {
+      border: 1.5px dashed var(--border);
+      background: transparent;
+    }
+
+    .choice-slot.filled {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .choice-slot.filled:hover {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .choice-slot.filled:hover .slot-remove { opacity: 1; }
+
+    /* area-specific left strip on filled slots */
+    .choice-slot.filled[data-area="linguagens"] { border-color: var(--c-ling); }
+    .choice-slot.filled[data-area="matematica"] { border-color: var(--c-mat);  }
+    .choice-slot.filled[data-area="humanas"]    { border-color: var(--c-hum);  }
+    .choice-slot.filled[data-area="natureza"]   { border-color: var(--c-nat);  }
+
+    .slot-rank {
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .choice-slot.empty .slot-rank { color: var(--border); }
+
+    .slot-icon { font-size: 1.25rem; line-height: 1; }
+
+    .slot-name {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .slot-remove {
+      font-size: 0.6rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      opacity: 0;
+      transition: opacity 0.15s;
+      margin-top: 1px;
+    }
+
+    .slot-empty-dash {
+      font-size: 1.1rem;
+      color: var(--border);
+      line-height: 1;
+      margin: 2px 0;
+    }
+
+    /* Prompt above available cards */
+    .choice-prompt {
+      margin-bottom: 14px;
+    }
+
+    .choice-prompt-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 3px;
+    }
+
+    .choice-prompt-question {
+      font-family: var(--ff-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    /* Available area cards grid */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .choice-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px 16px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.18s, transform 0.15s, box-shadow 0.15s;
+    }
+
+    /* left strip */
+    .choice-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+
+    .choice-card[data-area="linguagens"]::before { background: var(--c-ling); }
+    .choice-card[data-area="matematica"]::before { background: var(--c-mat);  }
+    .choice-card[data-area="humanas"]::before    { background: var(--c-hum);  }
+    .choice-card[data-area="natureza"]::before   { background: var(--c-nat);  }
+
+    .choice-card[data-area="linguagens"]:hover { border-color: var(--c-ling); box-shadow: 0 4px 14px rgba(78,66,166,0.12); }
+    .choice-card[data-area="matematica"]:hover { border-color: var(--c-mat);  box-shadow: 0 4px 14px rgba(24,87,164,0.12); }
+    .choice-card[data-area="humanas"]   :hover { border-color: var(--c-hum);  box-shadow: 0 4px 14px rgba(158,99,24,0.12);  }
+    .choice-card[data-area="natureza"]  :hover { border-color: var(--c-nat);  box-shadow: 0 4px 14px rgba(26,120,69,0.12);  }
+
+    .choice-card:hover { transform: translateY(-2px); }
+    .choice-card:active { transform: translateY(0); }
+
+    .choice-card-icon {
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: 8px;
+      margin-left: 4px;
+    }
+
+    .choice-card-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+      margin-left: 4px;
+    }
+
+    .choice-card-subjects {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      margin-left: 4px;
+    }
+
+    /* All done message */
+    .choice-done {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      background: #EDF7F1;
+      border: 1px solid #A8D8BB;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #1A7845;
+    }
+
+    .choice-done-icon { font-size: 1.1rem; }
+
+    /* ===== STEP 3 — TUTOR SELECTS ===== */
+    .tutor-area-block { margin-bottom: 24px; }
+    .tutor-area-block:last-child { margin-bottom: 0; }
+
+    .tutor-area-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .tutor-area-badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 3px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .badge-linguagens { background: var(--c-ling); }
+    .badge-matematica { background: var(--c-mat);  }
+    .badge-humanas    { background: var(--c-hum);  }
+    .badge-natureza   { background: var(--c-nat);  }
+
+    .tutor-area-icon { font-size: 1.1rem; }
+
+    .tutor-area-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    /* ===== REVIEW TABLE ===== */
+    .review-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .review-table thead th {
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-soft);
+      padding: 0 12px 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .review-table thead th:first-child { padding-left: 0; }
+
+    .review-table tbody tr { border-bottom: 1px solid var(--border-soft); }
+    .review-table tbody tr:last-child { border-bottom: none; }
+
+    .review-table tbody td { padding: 11px 12px; vertical-align: middle; }
+    .review-table tbody td:first-child { padding-left: 0; }
+
+    .review-rank {
+      font-family: var(--ff-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .review-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .review-area-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-linguagens { background: var(--c-ling); }
+    .dot-matematica { background: var(--c-mat);  }
+    .dot-humanas    { background: var(--c-hum);  }
+    .dot-natureza   { background: var(--c-nat);  }
+
+    .review-tutor { color: var(--ink-mid); }
+
+    .student-info-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--ink-mid);
+      padding: 14px 0 0;
+      margin-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .student-info-row strong { color: var(--ink); font-weight: 600; }
+    .student-sep { color: var(--border); }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 22px;
+      border-radius: var(--radius-sm);
+      font-family: var(--ff-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.1s;
+      outline: none;
+      letter-spacing: 0.01em;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-mid);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--ink-mid); color: var(--ink); }
+
+    .btn-success {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .btn-success:hover { background: var(--ink-mid); border-color: var(--ink-mid); }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .actions .btn { flex: 1; }
+    .actions .btn:only-child { margin-left: auto; flex: 0 0 auto; min-width: 160px; }
+
+    @media (max-width: 420px) {
+      .actions { flex-direction: column-reverse; }
+      .actions .btn,
+      .actions .btn:only-child { width: 100%; flex: unset; }
+    }
+
+    /* ===== LOADING ===== */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24,18,14,0.6);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      backdrop-filter: blur(2px);
+    }
+
+    #loading-overlay.show { display: flex; }
+
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #loading-overlay p {
+      color: #fff;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    /* ===== SUCCESS ===== */
+    #step-success { text-align: center; }
+
+    .success-icon {
+      display: block;
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    #step-success h2 {
+      font-family: var(--ff-display);
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    #step-success > p {
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      margin-bottom: 28px;
+    }
+
+    .success-summary { text-align: left; }
+
+    /* ===== MISC ===== */
+    .hidden { display: none !important; }
+
+    hr.section-rule {
+      border: none;
+      border-top: 1px solid var(--border-soft);
+      margin: 20px 0;
+    }
+
+    @media (max-width: 480px) {
+      .header-inner { grid-template-columns: 1fr; }
+      .header-year  { text-align: left; }
+      .step-label   { display: none; }
+      main          { margin-top: 24px; }
+      .choice-slots { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .slot-name    { font-size: 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay" role="status" aria-live="polite">
+  <div class="spinner"></div>
+  <p>Enviando seu voto…</p>
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-ornament" aria-hidden="true"></div>
+  <div class="header-inner">
+    <div>
+      <div class="header-school" id="escola-nome">Escola</div>
+      <h1 class="header-title">Escolha de Tutores</h1>
+    </div>
+    <div class="header-year" id="ano-letivo-label">2026</div>
+  </div>
+</header>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar">
+  <div class="progress-inner">
+    <div class="progress-step" id="pdot-1">
+      <div class="step-circle"><span class="step-num">1</span></div>
+      <div class="step-label">Dados</div>
+    </div>
+    <div class="progress-step" id="pdot-2">
+      <div class="step-circle"><span class="step-num">2</span></div>
+      <div class="step-label">Áreas</div>
+    </div>
+    <div class="progress-step" id="pdot-3">
+      <div class="step-circle"><span class="step-num">3</span></div>
+      <div class="step-label">Tutores</div>
+    </div>
+    <div class="progress-step" id="pdot-4">
+      <div class="step-circle"><span class="step-num">4</span></div>
+      <div class="step-label">Confirmar</div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ===== STEP 1 ===== -->
+  <div id="step-1" class="step-panel">
+    <div class="step-eyebrow">Passo 1 de 4</div>
+    <h2 class="step-title">Identificação</h2>
+    <div class="step-rule"></div>
+    <p class="step-desc">Informe seus dados para registrar o voto.</p>
+
+    <div class="surface">
+      <div class="field">
+        <label for="campo-nome">Nome completo</label>
+        <input type="text" id="campo-nome" placeholder="Seu nome completo" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="campo-turma">Turma</label>
+        <input type="text" id="campo-turma" placeholder="Ex.: 3º A" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="goToStep2()">
+        Próximo
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M5.5 2.5l4 4.5-4 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 2 ===== -->
+  <div id="step-2" class="step-panel hidden">
+    <div class="step-eyebrow">Passo 2 de 4</div>
+    <h2 class="step-title">Ordem de preferência</h2>
+    <div class="step-rule"></div>
+    <p class="step-desc">Toque nas áreas na ordem em que prefere — da 1ª à 4ª escolha. Para corrigir, toque no slot preenchido.</p>
+
+    <!-- Dynamic content rendered by JS -->
+    <div id="areas-list"></div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="goToStep(1)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M8.5 2.5l-4 4.5 4 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Voltar
+      </button>
+      <button class="btn btn-primary" id="btn-step2-next" onclick="goToStep3()" disabled>
+        Próximo
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M5.5 2.5l4 4.5-4 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 3 ===== -->
+  <div id="step-3" class="step-panel hidden">
+    <div class="step-eyebrow">Passo 3 de 4</div>
+    <h2 class="step-title">Escolha dos tutores</h2>
+    <div class="step-rule"></div>
+    <p class="step-desc">Selecione um tutor para cada área, na ordem que você definiu.</p>
+
+    <div class="surface" id="tutor-selects"></div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="goToStep(2)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M8.5 2.5l-4 4.5 4 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Voltar
+      </button>
+      <button class="btn btn-primary" onclick="goToStep4()">
+        Revisar
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M5.5 2.5l4 4.5-4 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 4 ===== -->
+  <div id="step-4" class="step-panel hidden">
+    <div class="step-eyebrow">Passo 4 de 4</div>
+    <h2 class="step-title">Confirme seu voto</h2>
+    <div class="step-rule"></div>
+    <p class="step-desc">Revise suas escolhas antes de enviar. Não será possível alterar após o envio.</p>
+
+    <div class="surface">
+      <table class="review-table">
+        <thead>
+          <tr>
+            <th>Opção</th>
+            <th>Área</th>
+            <th>Tutor escolhido</th>
+          </tr>
+        </thead>
+        <tbody id="review-tbody"></tbody>
+      </table>
+
+      <div class="student-info-row">
+        <strong>Aluno:</strong>
+        <span id="review-nome"></span>
+        <span class="student-sep">·</span>
+        <strong>Turma:</strong>
+        <span id="review-turma"></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="goToStep(3)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M8.5 2.5l-4 4.5 4 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Voltar
+      </button>
+      <button class="btn btn-success" onclick="submitVote()">
+        Enviar voto
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7l3.5 3.5 6.5-7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SUCCESS ===== -->
+  <div id="step-success" class="step-panel hidden">
+    <span class="success-icon">✓</span>
+    <h2>Voto registrado.</h2>
+    <p>
+      Obrigado, <strong id="success-nome"></strong>.<br />
+      Suas escolhas foram salvas com sucesso.
+    </p>
+
+    <div class="success-summary surface">
+      <table class="review-table">
+        <thead>
+          <tr>
+            <th>Opção</th>
+            <th>Área</th>
+            <th>Tutor</th>
+          </tr>
+        </thead>
+        <tbody id="success-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="actions" style="margin-top: 24px;">
+      <button class="btn btn-primary" onclick="resetVoting()" style="width:100%;">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7a5 5 0 1 1 1.5 3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 3v4h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Registrar voto de outro aluno
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  /* ============================================================
+   * CONFIGURAÇÃO — edite aqui os dados da escola e professores
+   * ============================================================ */
+  const CONFIG = {
+    escola: "Nome da Escola",
+    anoLetivo: "2026",
+
+    professores: {
+      linguagens: ["Kelso", "Eliana", "Vanessa", "Eunice", "Regina", "Jonathan", "Joana"],
+      matematica: ["Milton", "Rogério", "Luiz", "Lucidalva"],
+      humanas:    ["Cassiano", "Elinelson", "Ellen", "Flávia", "Lucílio"],
+      natureza:   ["Edmundo", "Rodrigo", "Louise", "Dijane"],
+    },
+
+    appsScriptUrl: "https://script.google.com/macros/s/AKfycbwi8NVsreINmYVWrUPECUUvQg4L9sbTkSZPY0s01QndifC5uye71LRv85dyFuFDmhwwxw/exec",
+  };
+  /* ============================================================ */
+
+
+  /* ---- METADADOS DAS ÁREAS ---- */
+  const AREAS_META = {
+    linguagens: {
+      label:    "Linguagens",
+      icon:     "📚",
+      subjects: "Língua Port., Literatura, Inglês, Ed. Física, Arte",
+      badge:    "badge-linguagens",
+      dot:      "dot-linguagens",
+    },
+    matematica: {
+      label:    "Matemática",
+      icon:     "📐",
+      subjects: "Matemática",
+      badge:    "badge-matematica",
+      dot:      "dot-matematica",
+    },
+    humanas: {
+      label:    "Ciências Humanas",
+      icon:     "🌎",
+      subjects: "História, Geografia, Filosofia, Sociologia",
+      badge:    "badge-humanas",
+      dot:      "dot-humanas",
+    },
+    natureza: {
+      label:    "Ciências da Natureza",
+      icon:     "🔬",
+      subjects: "Biologia, Física, Química",
+      badge:    "badge-natureza",
+      dot:      "dot-natureza",
+    },
+  };
+
+  const ALL_AREA_KEYS = ["linguagens", "matematica", "humanas", "natureza"];
+
+  /* ---- STATE ---- */
+  let areaOrder    = [...ALL_AREA_KEYS]; // final order used by steps 3 & 4
+  let pendingOrder = [];                 // being built in step 2
+  let tutorChoices = {};
+
+  /* ---- INIT ---- */
+  document.getElementById("escola-nome").textContent = CONFIG.escola;
+  document.getElementById("ano-letivo-label").textContent = "Ano Letivo " + CONFIG.anoLetivo;
+
+  /* ============================================================
+   * NAVIGATION
+   * ============================================================ */
+  function goToStep(n) {
+    [1, 2, 3, 4, "success"].forEach(id => {
+      const el = document.getElementById("step-" + id);
+      if (el) el.classList.add("hidden");
+    });
+    const target = document.getElementById("step-" + n);
+    if (target) {
+      target.classList.remove("hidden");
+      target.classList.remove("step-panel");
+      void target.offsetWidth;
+      target.classList.add("step-panel");
+    }
+    updateProgress(n);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function updateProgress(step) {
+    const bar = document.getElementById("progress-bar");
+    if (step === "success") { bar.classList.add("hidden"); return; }
+    bar.classList.remove("hidden");
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById("pdot-" + i);
+      dot.classList.remove("done", "active");
+      if (i < step)        dot.classList.add("done");
+      else if (i === step) dot.classList.add("active");
+    }
+  }
+
+  /* ============================================================
+   * STEP 1 → STEP 2
+   * ============================================================ */
+  function goToStep2() {
+    const nome  = document.getElementById("campo-nome").value.trim();
+    const turma = document.getElementById("campo-turma").value.trim();
+    if (!nome) {
+      alert("Por favor, informe seu nome completo.");
+      document.getElementById("campo-nome").focus();
+      return;
+    }
+    if (!turma) {
+      alert("Por favor, informe sua turma.");
+      document.getElementById("campo-turma").focus();
+      return;
+    }
+    // Restore previous selection if coming back from step 3
+    // pendingOrder keeps its state between forward/back navigation
+    renderAreasList();
+    goToStep(2);
+  }
+
+  /* ============================================================
+   * STEP 2 — SEQUENTIAL TAP SELECTION
+   * ============================================================ */
+  const ORDINALS = ["1ª", "2ª", "3ª", "4ª"];
+
+  function renderAreasList() {
+    const container = document.getElementById("areas-list");
+    container.innerHTML = "";
+
+    /* --- Slots row --- */
+    const slotsDiv = document.createElement("div");
+    slotsDiv.className = "choice-slots";
+
+    for (let i = 0; i < 4; i++) {
+      const slot = document.createElement("div");
+      slot.className = "choice-slot";
+
+      if (i < pendingOrder.length) {
+        const key  = pendingOrder[i];
+        const meta = AREAS_META[key];
+        slot.classList.add("filled");
+        slot.setAttribute("data-area", key);
+        slot.innerHTML = `
+          <div class="slot-rank">${ORDINALS[i]}</div>
+          <div class="slot-icon">${meta.icon}</div>
+          <div class="slot-name">${meta.label}</div>
+          <div class="slot-remove">remover</div>
+        `;
+        const idx = i;
+        slot.addEventListener("click", () => deselectSlot(idx));
+      } else {
+        slot.classList.add("empty");
+        slot.innerHTML = `
+          <div class="slot-rank">${ORDINALS[i]}</div>
+          <div class="slot-empty-dash">—</div>
+        `;
+      }
+
+      slotsDiv.appendChild(slot);
+    }
+    container.appendChild(slotsDiv);
+
+    /* --- Prompt + available cards or done message --- */
+    if (pendingOrder.length < 4) {
+      const prompt = document.createElement("div");
+      prompt.className = "choice-prompt";
+      prompt.innerHTML = `
+        <div class="choice-prompt-label">Escolha agora</div>
+        <div class="choice-prompt-question">${ORDINALS[pendingOrder.length]} preferência</div>
+      `;
+      container.appendChild(prompt);
+
+      const grid = document.createElement("div");
+      grid.className = "choice-grid";
+
+      const available = ALL_AREA_KEYS.filter(k => !pendingOrder.includes(k));
+      available.forEach(key => {
+        const meta = AREAS_META[key];
+        const card = document.createElement("div");
+        card.className = "choice-card";
+        card.setAttribute("data-area", key);
+        card.innerHTML = `
+          <span class="choice-card-icon">${meta.icon}</span>
+          <div class="choice-card-name">${meta.label}</div>
+          <div class="choice-card-subjects">${meta.subjects}</div>
+        `;
+        card.addEventListener("click", () => selectArea(key));
+        grid.appendChild(card);
+      });
+
+      container.appendChild(grid);
+    } else {
+      const done = document.createElement("div");
+      done.className = "choice-done";
+      done.innerHTML = `<span class="choice-done-icon">✓</span> Ordem definida! Clique em "Próximo" para continuar.`;
+      container.appendChild(done);
+    }
+
+    /* Enable/disable next button */
+    const btn = document.getElementById("btn-step2-next");
+    if (btn) btn.disabled = (pendingOrder.length < 4);
+  }
+
+  function selectArea(key) {
+    if (pendingOrder.length < 4 && !pendingOrder.includes(key)) {
+      pendingOrder.push(key);
+      renderAreasList();
+    }
+  }
+
+  function deselectSlot(fromIndex) {
+    // Remove from that index onwards
+    pendingOrder = pendingOrder.slice(0, fromIndex);
+    renderAreasList();
+  }
+
+  /* ============================================================
+   * STEP 2 → STEP 3
+   * ============================================================ */
+  function goToStep3() {
+    if (pendingOrder.length < 4) {
+      alert("Por favor, escolha sua preferência para todas as 4 áreas.");
+      return;
+    }
+    areaOrder = [...pendingOrder];
+    renderTutorSelects();
+    goToStep(3);
+  }
+
+  /* ============================================================
+   * STEP 3 — TUTOR SELECTS
+   * ============================================================ */
+  function renderTutorSelects() {
+    const container = document.getElementById("tutor-selects");
+    container.innerHTML = "";
+
+    areaOrder.forEach((areaKey, index) => {
+      const meta     = AREAS_META[areaKey];
+      const teachers = CONFIG.professores[areaKey] || [];
+      const savedVal = tutorChoices[areaKey] || "";
+
+      const block = document.createElement("div");
+      block.className = "tutor-area-block";
+
+      const optionsHTML = teachers.map(t =>
+        `<option value="${escapeHtml(t)}" ${t === savedVal ? "selected" : ""}>${escapeHtml(t)}</option>`
+      ).join("");
+
+      block.innerHTML = `
+        <div class="tutor-area-header">
+          <span class="tutor-area-icon">${meta.icon}</span>
+          <span class="tutor-area-name">${index + 1}ª opção — ${meta.label}</span>
+          <span class="tutor-area-badge ${meta.badge}">${meta.label}</span>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="tutor-${areaKey}">Tutor preferido</label>
+          <select id="tutor-${areaKey}" data-area="${areaKey}">
+            <option value="">Selecione um professor…</option>
+            ${optionsHTML}
+          </select>
+        </div>
+      `;
+
+      container.appendChild(block);
+
+      if (index < areaOrder.length - 1) {
+        const divider = document.createElement("hr");
+        divider.className = "section-rule";
+        container.appendChild(divider);
+      }
+    });
+  }
+
+  /* ============================================================
+   * STEP 3 → STEP 4
+   * ============================================================ */
+  function goToStep4() {
+    let allFilled = true;
+    areaOrder.forEach(areaKey => {
+      const sel = document.getElementById("tutor-" + areaKey);
+      if (!sel || !sel.value) {
+        allFilled = false;
+      } else {
+        tutorChoices[areaKey] = sel.value;
+      }
+    });
+
+    if (!allFilled) {
+      alert("Por favor, selecione um tutor para cada área antes de continuar.");
+      return;
+    }
+
+    renderReview();
+    goToStep(4);
+  }
+
+  /* ============================================================
+   * STEP 4 — REVIEW
+   * ============================================================ */
+  function renderReview() {
+    const tbody = document.getElementById("review-tbody");
+    tbody.innerHTML = "";
+
+    areaOrder.forEach((areaKey, index) => {
+      const meta  = AREAS_META[areaKey];
+      const tutor = tutorChoices[areaKey] || "—";
+      const row   = document.createElement("tr");
+      row.innerHTML = `
+        <td class="review-rank">${index + 1}ª</td>
+        <td>
+          <div class="review-area">
+            <div class="review-area-dot ${meta.dot}"></div>
+            <span>${escapeHtml(meta.label)}</span>
+          </div>
+        </td>
+        <td class="review-tutor">${escapeHtml(tutor)}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    const nome  = document.getElementById("campo-nome").value.trim();
+    const turma = document.getElementById("campo-turma").value.trim();
+    document.getElementById("review-nome").textContent  = nome;
+    document.getElementById("review-turma").textContent = turma;
+  }
+
+  /* ============================================================
+   * SUBMIT
+   * ============================================================ */
+  function submitVote() {
+    if (CONFIG.appsScriptUrl === "COLE_AQUI_A_URL_DO_APPS_SCRIPT") {
+      alert(
+        "⚠️ URL do Apps Script não configurada.\n\n" +
+        "Abra o arquivo index.html, localize CONFIG.appsScriptUrl e substitua pelo endereço do seu Web App."
+      );
+      return;
+    }
+
+    const nome  = document.getElementById("campo-nome").value.trim();
+    const turma = document.getElementById("campo-turma").value.trim();
+
+    const payload = {
+      timestamp:    new Date().toISOString(),
+      nome,
+      turma,
+      opcao1_area:  AREAS_META[areaOrder[0]].label,
+      opcao1_tutor: tutorChoices[areaOrder[0]],
+      opcao2_area:  AREAS_META[areaOrder[1]].label,
+      opcao2_tutor: tutorChoices[areaOrder[1]],
+      opcao3_area:  AREAS_META[areaOrder[2]].label,
+      opcao3_tutor: tutorChoices[areaOrder[2]],
+      opcao4_area:  AREAS_META[areaOrder[3]].label,
+      opcao4_tutor: tutorChoices[areaOrder[3]],
+    };
+
+    showLoading(true);
+
+    fetch(CONFIG.appsScriptUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+    .then(() => {
+      showLoading(false);
+      showSuccess(nome);
+    })
+    .catch(err => {
+      showLoading(false);
+      console.error("Erro ao enviar voto:", err);
+      alert("Ocorreu um erro ao enviar seu voto. Verifique sua conexão e tente novamente.");
+    });
+  }
+
+  /* ============================================================
+   * SUCCESS SCREEN
+   * ============================================================ */
+  function showSuccess(nome) {
+    document.getElementById("success-nome").textContent = nome;
+
+    const tbody = document.getElementById("success-tbody");
+    tbody.innerHTML = "";
+    areaOrder.forEach((areaKey, index) => {
+      const meta  = AREAS_META[areaKey];
+      const tutor = tutorChoices[areaKey] || "—";
+      const row   = document.createElement("tr");
+      row.innerHTML = `
+        <td class="review-rank">${index + 1}ª</td>
+        <td>
+          <div class="review-area">
+            <div class="review-area-dot ${meta.dot}"></div>
+            <span>${escapeHtml(meta.label)}</span>
+          </div>
+        </td>
+        <td class="review-tutor">${escapeHtml(tutor)}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    goToStep("success");
+  }
+
+  /* ============================================================
+   * HELPERS
+   * ============================================================ */
+  function showLoading(show) {
+    document.getElementById("loading-overlay").classList.toggle("show", show);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* ============================================================
+   * RESET — novo voto
+   * ============================================================ */
+  function resetVoting() {
+    // Limpa estado
+    pendingOrder = [];
+    areaOrder    = [...ALL_AREA_KEYS];
+    tutorChoices = {};
+    // Limpa campos
+    document.getElementById("campo-nome").value  = "";
+    document.getElementById("campo-turma").value = "";
+    // Mostra barra de progresso novamente
+    document.getElementById("progress-bar").classList.remove("hidden");
+    // Volta ao passo 1
+    goToStep(1);
+  }
+
+  /* ---- Boot ---- */
+  updateProgress(1);
+</script>
+</body>
+</html>
